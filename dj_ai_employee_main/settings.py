@@ -128,3 +128,9 @@ STATIC_URL = 'static/'
 LOGIN_REDIRECT_URL = "/orders/"
 LOGOUT_REDIRECT_URL = "/login/"
 LOGIN_URL = "/login"
+
+
+GROQ_API_KEY=config("GROQ_API_KEY")
+QDRANT_URL=config("QDRANT_URL")
+QDRANT_API_KEY=config("QDRANT_API_KEY")
+GROQ_MODEL=config("GROQ_MODEL")

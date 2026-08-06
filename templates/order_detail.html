@@ -201,24 +201,36 @@
     }
 
     #chat-box {
+      display: none;
       height: 500px;
-      display: flex;
       flex-direction: column;
-      opacity: 0;
+
     }
 
     #chat-box.visible {
-      opacity: 1;
+      display: flex;
     }
 
     .chat-messages {
       flex: 1;
       overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+
+    .card-footer {
+      flex-shrink: 0;
+      border-top: 1px solid #eee;
+      background: #fff;
     }
 
     .agent-message {
       background: #f3f4f6;
       border-radius: 0 10px 10px 10px;
+      white-space: pre-line;
     }
 
     .customer-message {
@@ -327,28 +339,85 @@
 
 
 
-          <div id="chat-messages" class="card-messages p-3 d-flex flex-column gap-2">
+          <div id="chat-messages" class="chat-messages p-3 d-flex flex-column gap-2">
+            {% if conversation %}
+            {% for msg in previous_messages %}
+            {% if msg.role == 'user' %}
+            <div class="customer-message p-2 px-3" style="font-size: 13px; max-width: 85%;">
+              {{ msg.content }}
+            </div>
+            {% else%}
+            <div class="agent-message p-2 px-3" style="font-size: 13px; max-width: 85%;">
+              {{ msg.content }}
+            </div>
+            {% endif %}
+            {% endfor %}
+            {% else %}
             <div class="agent-message p-2 px-3" style="font-size: 13px; max-width: 85%;">
               Hi User, I'm Maya, How can I help you with your order today?
             </div>
+            {% endif %}
           </div>
-        </div>
-        <div class="card-footer d-flex">
-          <input type="text" id="chat-input" class="form-control form-control-sm" placeholder="Type your message...">
-          <button class="btn-dark btn btn-sm px-3" onclick="sendMessage()">Send</button>
+
+
+          <div class="card-footer d-flex gap-2">
+            <input type="text" id="chat-input" class="form-control form-control-sm" placeholder="Type your message...">
+            <button class="btn btn-dark btn-sm px-3" onclick="sendMessage()">Send</button>
+
+          </div>
         </div>
 
       </div>
-
     </div>
 
   </div>
 
   <script>
+    function scrollToBottom() {
+      const messages = document.getElementById("chat-messages");
+
+      messages.scrollTo({
+        top: messages.scrollHeight,
+        behavior: "smooth"
+      });
+    }
+
+    function showTyping() {
+      if (document.getElementById("typing-indicator")) {
+        return;
+      }
+
+      const messages = document.getElementById("chat-messages");
+
+      messages.insertAdjacentHTML(
+        "beforeend",
+        `
+        <div id="typing-indicator"
+             class="agent-message p-2 px-3"
+             style="font-size:13px; max-width:85%;">
+            Typing...
+        </div>
+        `
+      );
+
+      scrollToBottom();
+    }
+
+    function hideTyping() {
+      const typing = document.getElementById("typing-indicator");
+
+      if (typing) {
+        typing.remove();
+      }
+      scrollToBottom();
+    }
+
     function showChat() {
-      document.getElementById("help-card").style.display = "none";
+      const helpCard = document.getElementById("help-card");
       const chatBox = document.getElementById("chat-box");
-      chatBox.classList.add("visible")
+
+      helpCard.classList.add("d-none");
+      chatBox.classList.add("visible");
     }
 
     function appendMessage(text, type) {
@@ -357,14 +426,16 @@
       const div = document.createElement("div");
       div.classList.add(type === "customer" ? "customer-message" : "agent-message");
       div.classList.add("p-2", "px-3");
-      div.style.fontsize = "13px";
+      div.style.fontSize = "13px";
       div.style.maxWidth = "85%";
       div.innerText = text;
 
       messages.appendChild(div);
+      scrollToBottom();
+
     }
 
-    function sendMessage() {
+    async function sendMessage() {
       const input = document.getElementById("chat-input");
       const message = input.value.trim();
 
@@ -373,6 +444,40 @@
       appendMessage(message, "customer");
 
       input.value = "";
+      input.disabled = true;
+
+      showTyping();
+
+      // sent message to django view
+      try {
+        // where to sent
+        const response = await fetch("{% url 'chat' order.id %}", {
+          // How to sent
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": "{{csrf_token}}"
+          },
+          // What to sent
+          body: JSON.stringify({ message: message })
+        });
+        const data = await response.json();
+
+        appendMessage(data.reply, "agent");
+
+      }
+      catch (error) {
+
+        appendMessage("Sorry, something went wrong", "agent")
+
+      }
+      finally {
+        hideTyping();
+
+        input.disabled = false;
+        input.focus();
+
+      }
     }
 
     document.getElementById("chat-input").addEventListener("keydown", function (e) {
