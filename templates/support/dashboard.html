@@ -1,0 +1,265 @@
+{% extends "support/dashboard_base.html" %}
+
+{% block content %}
+
+<main class="flex-1 bg-slate-50 p-8">
+
+  <!-- ================= Page Header ================= -->
+
+  <div
+    class="mb-8 flex items-center justify-between rounded-2xl border border-sky-100 bg-gradient-to-r from-slate-900 via-sky-900 to-cyan-800 px-8 py-7 shadow-lg">
+
+    <!-- Left -->
+
+    <div>
+
+      <div class="mb-2 flex items-center gap-3">
+
+        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-white/10 backdrop-blur">
+
+          <span class="text-2xl">❄️</span>
+
+        </div>
+
+        <div>
+
+          <h2 class="text-3xl font-bold tracking-tight text-white">
+
+            Customer Conversations
+
+          </h2>
+
+          <p class="mt-1 text-sm text-sky-100">
+
+            Monitor customer interactions, AI support workflow,
+            manager decisions, and fraud assessments.
+
+          </p>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Right -->
+
+    <div class="hidden items-center gap-3 md:flex">
+
+      <div class="rounded-xl border border-white/20 bg-white/10 px-5 py-3 backdrop-blur">
+
+        <p class="text-xs uppercase tracking-wider text-sky-200">
+
+          Dashboard
+
+        </p>
+
+        <p class="text-lg font-semibold text-white">
+
+          AI Support Center
+
+        </p>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Table Card -->
+  <section class="overflow-hidden rounded-2xl bg-white shadow-lg border border-slate-200">
+
+    <!-- Card Header -->
+    <div
+      class="flex items-center justify-between border-b bg-gradient-to-r from-cyan-600 via-sky-600 to-blue-700 px-8 py-5">
+
+      <div>
+        <h3 class="text-lg font-semibold text-white">
+          Conversation Dashboard
+        </h3>
+
+        <p class="text-sm text-cyan-100">
+          All customer conversations
+        </p>
+      </div>
+
+    </div>
+
+    <!-- Table -->
+
+    <div class="overflow-x-auto">
+
+      <table class="min-w-full">
+
+        <thead class="bg-slate-100">
+
+          <tr class="text-left text-xs font-semibold uppercase tracking-wider text-slate-600">
+
+            <th class="px-6 py-4">Customer</th>
+            <th class="px-6 py-4">Order</th>
+            <th class="px-6 py-4">Product</th>
+            <th class="px-6 py-4">Manager</th>
+            <th class="px-6 py-4">Risk</th>
+            <th class="px-6 py-4">Order Status</th>
+            <th class="px-6 py-4">Created</th>
+            <th class="px-6 py-4 text-center">Action</th>
+
+          </tr>
+
+        </thead>
+
+        <tbody class="divide-y divide-slate-100 bg-white text-sm">
+
+          {% for conv in conversations %}
+
+          <tr class="transition hover:bg-cyan-50">
+
+            <!-- Customer -->
+
+            <td class="px-6 py-5">
+
+              <div class="font-semibold text-slate-800">
+                {{ conv.user.first_name }}
+                {{ conv.user.last_name }}
+              </div>
+
+            </td>
+
+            <!-- Order -->
+
+            <td class="px-6 py-5 font-medium text-slate-700">
+              #{{ conv.order.id }}
+            </td>
+
+            <!-- Product -->
+
+            <td class="px-6 py-5 text-slate-600">
+              {{ conv.order.product_name }}
+            </td>
+
+            <!-- Manager -->
+
+            <td class="px-6 py-5">
+
+              {% if conv.manager_involved %}
+
+              <span class="rounded-full bg-cyan-100 px-3 py-1 text-xs font-semibold text-cyan-700">
+
+                Yes
+
+              </span>
+
+              {% else %}
+
+              <span class="text-slate-400">—</span>
+
+              {% endif %}
+
+            </td>
+
+            <!-- Risk -->
+
+            <td class="px-6 py-5">
+
+              {% if conv.risk_assessed %}
+
+              <span class="rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700">
+
+                Assessed
+
+              </span>
+
+              {% else %}
+
+              <span class="text-slate-400">—</span>
+
+              {% endif %}
+
+            </td>
+
+            <!-- Status -->
+
+            <td class="px-6 py-5">
+
+              {% if conv.order.status == "pending" %}
+
+              <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-700">
+
+                Pending
+
+              </span>
+
+              {% elif conv.order.status == "dispatched" %}
+
+              <span class="rounded-full bg-sky-100 px-3 py-1 text-xs font-semibold text-sky-700">
+
+                Dispatched
+
+              </span>
+
+              {% elif conv.order.status == "delivered" %}
+
+              <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700">
+
+                Delivered
+
+              </span>
+
+              {% else %}
+
+              <span class="rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700">
+
+                Cancelled
+
+              </span>
+
+              {% endif %}
+
+            </td>
+
+            <!-- Date -->
+
+            <td class="px-6 py-5 text-slate-500">
+              {{ conv.created_at|date:"d M Y" }}
+            </td>
+
+            <!-- Action -->
+
+            <td class="px-6 py-5 text-center">
+
+              <a href="{% url 'conversation_detail' conv.id %}"
+                class="inline-flex items-center rounded-lg bg-cyan-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-cyan-700">
+
+                View Details
+
+              </a>
+
+            </td>
+
+          </tr>
+
+          {% empty %}
+
+          <tr>
+
+            <td colspan="8" class="py-16 text-center text-slate-500">
+
+              No conversations found.
+
+            </td>
+
+          </tr>
+
+          {% endfor %}
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </section>
+
+</main>
+
+{% endblock %}

@@ -11,6 +11,15 @@ class Conversation(models.Model):
     def __str__(self):
         return f"Converstion #{self.id} - {self.user.username} / Order #{self.order.id}"
 
+    # checks weather the manager involve in the converstion or not(T/F)
+    @property
+    def manager_involved(self):
+        return self.agentlogs.filter(event_type="manager").exists()
+
+    @property
+    def risk_assessed(self):
+        return self.agentlogs.filter(event_type="risk").exists()
+
 
 class Message(models.Model):
     ROLE_CHOICES = [

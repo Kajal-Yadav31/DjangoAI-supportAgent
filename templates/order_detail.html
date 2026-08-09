@@ -5,366 +5,438 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Order #{{ order.id }} — CoolBreeze AC</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
-  <style>
-    body {
-      background: #f0f4f8;
-      font-family: 'Segoe UI', sans-serif;
-    }
-
-    .navbar {
-      background: #1a1a2e;
-      padding: 14px 24px;
-    }
-
-    .navbar-brand {
-      color: #fff;
-      font-weight: 700;
-      font-size: 16px;
-    }
-
-    .navbar-text {
-      color: rgba(255, 255, 255, 0.7);
-      font-size: 13px;
-    }
-
-    .logout-btn {
-      color: rgba(255, 255, 255, 0.7);
-      font-size: 13px;
-      background: none;
-      border: none;
-      cursor: pointer;
-      margin-left: 16px;
-      padding: 0;
-    }
-
-    .logout-btn:hover {
-      color: #fff;
-    }
-
-    .back-link {
-      font-size: 13px;
-      color: #6c757d;
-      text-decoration: none;
-      display: inline-block;
-      margin: 24px 0 16px;
-    }
-
-    .back-link:hover {
-      color: #1a1a2e;
-    }
-
-    .detail-card {
-      background: #fff;
-      border-radius: 12px;
-      padding: 28px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-      margin-bottom: 16px;
-    }
-
-    .detail-card h6 {
-      font-weight: 700;
-      color: #1a1a2e;
-      margin: 0 0 20px;
-      font-size: 15px;
-    }
-
-    .detail-row {
-      display: flex;
-      padding: 10px 0;
-      border-bottom: 1px solid #f1f3f5;
-      font-size: 13px;
-    }
-
-    .detail-row:last-child {
-      border-bottom: none;
-    }
-
-    .detail-label {
-      color: #6c757d;
-      width: 160px;
-      flex-shrink: 0;
-    }
-
-    .detail-value {
-      color: #1a1a2e;
-      font-weight: 500;
-    }
-
-    .badge-pending {
-      background: #cfe2ff;
-      color: #084298;
-      padding: 4px 12px;
-      border-radius: 20px;
-      font-size: 11px;
-      font-weight: 500;
-    }
-
-    .badge-dispatched {
-      background: #fff3cd;
-      color: #856404;
-      padding: 4px 12px;
-      border-radius: 20px;
-      font-size: 11px;
-      font-weight: 500;
-    }
-
-    .badge-delivered {
-      background: #d1e7dd;
-      color: #0a3622;
-      padding: 4px 12px;
-      border-radius: 20px;
-      font-size: 11px;
-      font-weight: 500;
-    }
-
-    .badge-cancelled {
-      background: #f8d7da;
-      color: #58151c;
-      padding: 4px 12px;
-      border-radius: 20px;
-      font-size: 11px;
-      font-weight: 500;
-    }
-
-    .refund-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 0;
-      border-bottom: 1px solid #f1f3f5;
-      font-size: 13px;
-    }
-
-    .refund-item:last-child {
-      border-bottom: none;
-    }
-
-    .refund-reason {
-      color: #495057;
-    }
-
-    .badge-approved {
-      background: #d1e7dd;
-      color: #0a3622;
-      padding: 3px 10px;
-      border-radius: 20px;
-      font-size: 11px;
-      font-weight: 500;
-    }
-
-    .badge-denied {
-      background: #f8d7da;
-      color: #58151c;
-      padding: 3px 10px;
-      border-radius: 20px;
-      font-size: 11px;
-      font-weight: 500;
-    }
-
-    .help-card {
-      background: #fff;
-      border-radius: 12px;
-      padding: 28px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-      text-align: center;
-    }
-
-    .help-card h6 {
-      font-weight: 700;
-      color: #1a1a2e;
-      margin: 16px 0 8px;
-    }
-
-    .help-card p {
-      font-size: 13px;
-      color: #6c757d;
-      margin: 0 0 20px;
-    }
-
-    .btn-help {
-      background: #1a1a2e;
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 12px 24px;
-      font-size: 14px;
-      font-weight: 500;
-      text-decoration: none;
-      display: inline-block;
-      width: 100%;
-    }
-
-    .btn-help:hover {
-      background: #2d2d4e;
-      color: #fff;
-    }
-
-    #chat-box {
-      display: none;
-      height: 500px;
-      flex-direction: column;
-
-    }
-
-    #chat-box.visible {
-      display: flex;
-    }
-
-    .chat-messages {
-      flex: 1;
-      overflow-y: auto;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-
-    .card-footer {
-      flex-shrink: 0;
-      border-top: 1px solid #eee;
-      background: #fff;
-    }
-
-    .agent-message {
-      background: #f3f4f6;
-      border-radius: 0 10px 10px 10px;
-      white-space: pre-line;
-    }
-
-    .customer-message {
-      background-color: #1a1a2e;
-      color: #fff;
-      border-radius: 10px 0 10px 10px;
-      margin-left: auto;
-    }
-  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 </head>
 
-<body>
+<body class="bg-slate-50">
 
-  <nav class="navbar d-flex align-items-center justify-content-between">
-    <span class="navbar-brand">❄️ CoolBreeze AC</span>
-    <div class="d-flex align-items-center">
-      <span class="navbar-text">Hi, {{ request.user.first_name }}</span>
-      <form method="POST" action="{% url 'logout' %}" style="display:inline;">
-        {% csrf_token %}
-        <button type="submit" class="logout-btn">Logout</button>
-      </form>
+  <!-- =================== Navbar =================== -->
+  <nav class="w-full bg-gradient-to-r from-sky-700 via-cyan-700 to-sky-600 shadow-lg">
+
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-8 py-4">
+
+      <!-- Logo -->
+      <div class="flex items-center gap-3">
+
+        <div class="flex h-11 w-11 items-center justify-center rounded-full bg-white/20 text-2xl">
+          ❄️
+        </div>
+
+        <div>
+
+          <h1 class="text-lg font-bold text-white">
+            CoolBreeze AC
+          </h1>
+
+          <p class="text-xs text-sky-100">
+            Customer Support Portal
+          </p>
+
+        </div>
+
+      </div>
+
+      <!-- Right -->
+      <div class="flex items-center gap-5">
+
+        <div class="text-right">
+
+          <p class="text-xs text-sky-100">
+            Welcome
+          </p>
+
+          <p class="font-semibold text-white">
+            {{ request.user.first_name }}
+          </p>
+
+        </div>
+
+        <form method="POST" action="{% url 'logout' %}">
+          {% csrf_token %}
+
+          <button
+            class="rounded-lg border border-white/30 bg-white/10 px-5 py-2 text-sm font-medium text-white transition hover:bg-white hover:text-sky-700">
+            Logout
+          </button>
+
+        </form>
+
+      </div>
+
     </div>
+
   </nav>
 
-  <div class="container">
+  <!-- =================== Container =================== -->
+  <div class="mx-auto max-w-7xl px-8 py-8">
 
-    <a href="{% url 'orders_list' %}" class="back-link">← Back to Orders</a>
+    <!-- Back -->
+    <a href="{% url 'orders_list' %}"
+      class="mb-6 inline-flex items-center gap-2 text-sm font-medium text-sky-700 transition hover:text-sky-900">
 
-    <div class="row g-3">
+      ← Back to Orders
 
-      <div class="col-md-8">
-        <div class="detail-card">
-          <h6>Order #{{ order.id }} — {{ order.product_name }}</h6>
+    </a>
 
-          <div class="detail-row">
-            <span class="detail-label">Status</span>
-            <span class="detail-value">
-              <span class="badge-{{ order.status }}">
-                {{ order.get_status_display }}
+    <div class="grid gap-6 lg:grid-cols-3">
+
+      <!-- ================= Left ================= -->
+      <div class="space-y-6 lg:col-span-2">
+
+        <!-- Order Card -->
+        <div class="rounded-2xl bg-white shadow-md">
+
+          <div class="border-b border-slate-100 px-8 py-6">
+
+            <h2 class="text-2xl font-bold text-slate-800">
+
+              Order #{{ order.id }}
+
+            </h2>
+
+            <p class="mt-1 text-slate-500">
+
+              {{ order.product_name }}
+
+            </p>
+
+          </div>
+
+          <div class="divide-y divide-slate-100">
+
+            <!-- Status -->
+            <div class="flex items-center justify-between px-8 py-5">
+
+              <span class="font-medium text-slate-500">
+                Status
               </span>
-            </span>
-          </div>
 
-          <div class="detail-row">
-            <span class="detail-label">Amount</span>
-            <span class="detail-value">₹{{ order.amount }}</span>
-          </div>
+              {% if order.status == "pending" %}
+              <span class="rounded-full bg-yellow-100 px-4 py-1 text-sm font-semibold text-yellow-700">
+                Pending
+              </span>
 
-          <div class="detail-row">
-            <span class="detail-label">Ordered on</span>
-            <span class="detail-value">{{ order.created_at|date:"d M Y, h:i A" }}</span>
-          </div>
+              {% elif order.status == "dispatched" %}
+              <span class="rounded-full bg-blue-100 px-4 py-1 text-sm font-semibold text-blue-700">
+                Dispatched
+              </span>
 
-          {% if order.carrier %}
-          <div class="detail-row">
-            <span class="detail-label">Carrier</span>
-            <span class="detail-value">{{ order.carrier }}</span>
-          </div>
-          {% endif %}
+              {% elif order.status == "delivered" %}
+              <span class="rounded-full bg-emerald-100 px-4 py-1 text-sm font-semibold text-emerald-700">
+                Delivered
+              </span>
 
-          {% if order.tracking_number %}
-          <div class="detail-row">
-            <span class="detail-label">Tracking Number</span>
-            <span class="detail-value">{{ order.tracking_number }}</span>
-          </div>
-          {% endif %}
+              {% else %}
+              <span class="rounded-full bg-red-100 px-4 py-1 text-sm font-semibold text-red-700">
+                Cancelled
+              </span>
+              {% endif %}
 
-          {% if order.delivery %}
-          <div class="detail-row">
-            <span class="detail-label">Delivery Address</span>
-            <span class="detail-value">{{ order.delivery }}</span>
+            </div>
+
+            <!-- Amount -->
+            <div class="flex items-center justify-between px-8 py-5">
+
+              <span class="font-medium text-slate-500">
+                Amount
+              </span>
+
+              <span class="text-lg font-bold text-slate-800">
+
+                ₹{{ order.amount }}
+
+              </span>
+
+            </div>
+
+            <!-- Date -->
+            <div class="flex items-center justify-between px-8 py-5">
+
+              <span class="font-medium text-slate-500">
+                Ordered On
+              </span>
+
+              <span class="font-medium text-slate-700">
+
+                {{ order.created_at|date:"d M Y, h:i A" }}
+
+              </span>
+
+            </div>
+
+            {% if order.carrier %}
+            <div class="flex items-center justify-between px-8 py-5">
+
+              <span class="font-medium text-slate-500">
+
+                Carrier
+
+              </span>
+
+              <span class="font-medium text-slate-700">
+
+                {{ order.carrier }}
+
+              </span>
+
+            </div>
+            {% endif %}
+
+            {% if order.tracking_number %}
+            <div class="flex items-center justify-between px-8 py-5">
+
+              <span class="font-medium text-slate-500">
+
+                Tracking Number
+
+              </span>
+
+              <span class="font-mono text-slate-700">
+
+                {{ order.tracking_number }}
+
+              </span>
+
+            </div>
+            {% endif %}
+
+            {% if order.delivery %}
+            <div class="flex items-start justify-between px-8 py-5">
+
+              <span class="font-medium text-slate-500">
+
+                Delivery Address
+
+              </span>
+
+              <span class="max-w-md text-right text-slate-700">
+
+                {{ order.delivery }}
+
+              </span>
+
+            </div>
+            {% endif %}
+
           </div>
-          {% endif %}
 
         </div>
 
+        <!-- Refund History -->
         {% if refunds %}
-        <div class="detail-card">
-          <h6>Refund History</h6>
-          {% for refund in refunds %}
-          <div class="refund-item">
-            <span class="refund-reason">{{ refund.reason }}</span>
-            <span class="badge-{{ refund.status }}">
-              {{ refund.get_status_display }}
-            </span>
+
+        <div class="rounded-2xl bg-white shadow-md">
+
+          <div class="border-b border-slate-100 px-8 py-5">
+
+            <h3 class="text-lg font-bold text-slate-800">
+
+              Refund History
+
+            </h3>
+
           </div>
-          {% endfor %}
+
+          <div class="divide-y divide-slate-100">
+
+            {% for refund in refunds %}
+
+            <div class="flex items-center justify-between px-8 py-5">
+
+              <div>
+
+                <p class="font-medium text-slate-700">
+
+                  {{ refund.reason }}
+
+                </p>
+
+                <p class="mt-1 text-sm text-slate-400">
+
+                  {{ refund.created_at|date:"d M Y" }}
+
+                </p>
+
+              </div>
+
+              {% if refund.status == "approved" %}
+
+              <span class="rounded-full bg-emerald-100 px-4 py-1 text-sm font-semibold text-emerald-700">
+
+                Approved
+
+              </span>
+
+              {% elif refund.status == "pending" %}
+
+              <span class="rounded-full bg-yellow-100 px-4 py-1 text-sm font-semibold text-yellow-700">
+
+                Pending
+
+              </span>
+
+              {% else %}
+
+              <span class="rounded-full bg-red-100 px-4 py-1 text-sm font-semibold text-red-700">
+
+                Denied
+
+              </span>
+
+              {% endif %}
+
+            </div>
+
+            {% endfor %}
+
+          </div>
+
         </div>
+
         {% endif %}
 
       </div>
 
-      <div class="col-md-4">
-        <div id="help-card" class="help-card">
-          <div style="font-size:32px;">💬</div>
-          <h6>Need help with this order?</h6>
-          <p>Our AI support agent can help you with delivery issues, refunds, or any other concerns.</p>
-          <button onclick="showChat()" class="btn-help">Get Help</button>
+      <!-- Right Sidebar -->
+      <div class="lg:col-span-1">
+
+        <!-- Help Card -->
+        <div id="help-card" class="rounded-2xl bg-gradient-to-br from-sky-500 to-cyan-600 p-8 text-white shadow-xl">
+
+          <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-white/20 text-3xl">
+            💬
+          </div>
+
+          <h3 class="mt-5 text-center text-xl font-bold">
+            Need Help?
+          </h3>
+
+          <p class="mt-3 text-center text-sm leading-6 text-sky-100">
+            Our AI assistant can help with delivery, refunds, damaged products,
+            order tracking and more.
+          </p>
+
+          <button onclick="showChat()"
+            class="mt-6 w-full rounded-xl bg-white py-3 font-semibold text-sky-700 transition hover:bg-sky-100">
+            Start Chat
+          </button>
+
         </div>
 
-        <div id="chat-box" class="card">
-          <div class="card-header d-flex align-items-center gap-2">
-            <div style="width: 8px; height: 8px; border-radius: 50%; background-color: green;"></div>
-            <span class="fw-semibold" style="font-size: 13px;">Support Agent</span>
+
+
+        <!-- Chat Card -->
+
+        <div id="chat-box"
+          class="hidden h-[620px] flex-col overflow-hidden rounded-2xl border border-sky-100 bg-white shadow-xl">
+
+          <!-- Header -->
+
+          <div
+            class="flex items-center justify-between border-b bg-gradient-to-r from-sky-500 to-cyan-600 px-5 py-4 text-white">
+
+            <div class="flex items-center gap-3">
+
+              <div class="h-3 w-3 rounded-full bg-green-400 animate-pulse"></div>
+
+              <div>
+
+                <p class="font-semibold">
+                  Maya AI Support
+                </p>
+
+                <p class="text-xs text-sky-100">
+                  Online
+                </p>
+
+              </div>
+
+            </div>
+
+            <span class="text-xl">
+              ❄️
+            </span>
+
           </div>
 
 
+          <!-- Messages -->
 
-          <div id="chat-messages" class="chat-messages p-3 d-flex flex-column gap-2">
+          <div id="chat-messages" class="flex-1 space-y-4 overflow-y-auto bg-slate-50 p-5">
+
             {% if conversation %}
+
             {% for msg in previous_messages %}
-            {% if msg.role == 'user' %}
-            <div class="customer-message p-2 px-3" style="font-size: 13px; max-width: 85%;">
-              {{ msg.content }}
+
+            {% if msg.role == "user" %}
+
+            <div class="flex justify-end">
+
+              <div class="max-w-[80%] rounded-2xl rounded-br-md bg-sky-600 px-4 py-3 text-sm text-white shadow">
+
+                {{ msg.content }}
+
+              </div>
+
             </div>
-            {% else%}
-            <div class="agent-message p-2 px-3" style="font-size: 13px; max-width: 85%;">
-              {{ msg.content }}
-            </div>
-            {% endif %}
-            {% endfor %}
+
             {% else %}
-            <div class="agent-message p-2 px-3" style="font-size: 13px; max-width: 85%;">
-              Hi User, I'm Maya, How can I help you with your order today?
+
+            <div class="flex">
+
+              <div class="max-w-[80%] rounded-2xl rounded-bl-md bg-white px-4 py-3 text-sm text-gray-700 shadow">
+
+                {{ msg.content }}
+
+              </div>
+
             </div>
+
             {% endif %}
+
+            {% endfor %}
+
+            {% else %}
+
+            <div class="flex">
+
+              <div class="max-w-[80%] rounded-2xl rounded-bl-md bg-white px-4 py-3 text-sm text-gray-700 shadow">
+
+                👋 Hello! I'm Maya.
+
+                How can I help you with your order today?
+
+              </div>
+
+            </div>
+
+            {% endif %}
+
           </div>
 
 
-          <div class="card-footer d-flex gap-2">
-            <input type="text" id="chat-input" class="form-control form-control-sm" placeholder="Type your message...">
-            <button class="btn btn-dark btn-sm px-3" onclick="sendMessage()">Send</button>
+
+          <!-- Footer -->
+
+          <div class="border-t bg-white p-4">
+
+            <div class="flex gap-3">
+
+              <input id="chat-input" type="text" placeholder="Type your message..."
+                class="flex-1 rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-200">
+
+              <button onclick="sendMessage()"
+                class="rounded-xl bg-sky-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-sky-700">
+
+                Send
+
+              </button>
+
+            </div>
 
           </div>
+
         </div>
 
       </div>
@@ -374,69 +446,123 @@
 
   <script>
     function scrollToBottom() {
+
       const messages = document.getElementById("chat-messages");
 
       messages.scrollTo({
+
         top: messages.scrollHeight,
+
         behavior: "smooth"
+
       });
+
     }
 
-    function showTyping() {
-      if (document.getElementById("typing-indicator")) {
-        return;
-      }
+    window.onload = scrollToBottom;
 
-      const messages = document.getElementById("chat-messages");
 
-      messages.insertAdjacentHTML(
-        "beforeend",
-        `
-        <div id="typing-indicator"
-             class="agent-message p-2 px-3"
-             style="font-size:13px; max-width:85%;">
-            Typing...
-        </div>
-        `
-      );
-
-      scrollToBottom();
-    }
-
-    function hideTyping() {
-      const typing = document.getElementById("typing-indicator");
-
-      if (typing) {
-        typing.remove();
-      }
-      scrollToBottom();
-    }
 
     function showChat() {
-      const helpCard = document.getElementById("help-card");
-      const chatBox = document.getElementById("chat-box");
 
-      helpCard.classList.add("d-none");
-      chatBox.classList.add("visible");
-    }
+      document.getElementById("help-card").classList.add("hidden");
 
-    function appendMessage(text, type) {
-      const messages = document.getElementById("chat-messages");
+      document.getElementById("chat-box").classList.remove("hidden");
 
-      const div = document.createElement("div");
-      div.classList.add(type === "customer" ? "customer-message" : "agent-message");
-      div.classList.add("p-2", "px-3");
-      div.style.fontSize = "13px";
-      div.style.maxWidth = "85%";
-      div.innerText = text;
+      document.getElementById("chat-box").classList.add("flex");
 
-      messages.appendChild(div);
       scrollToBottom();
 
     }
 
+
+
+    function showTyping() {
+
+      if ($("#typing-indicator").length) return;
+
+      $("#chat-messages").append(`
+
+        <div id="typing-indicator" class="flex">
+
+            <div class="max-w-[80%] rounded-2xl rounded-bl-md bg-white px-4 py-3 text-sm text-gray-600 shadow">
+
+                Maya is typing...
+
+            </div>
+
+        </div>
+
+    `);
+
+      scrollToBottom();
+
+    }
+
+
+
+    function hideTyping() {
+
+      $("#typing-indicator").remove();
+
+      scrollToBottom();
+
+    }
+
+
+
+    function appendMessage(text, type) {
+
+      let html;
+
+      if (type === "customer") {
+
+        html = `
+
+        <div class="flex justify-end">
+
+            <div class="max-w-[80%] rounded-2xl rounded-br-md bg-sky-600 px-4 py-3 text-sm text-white shadow">
+
+                ${text}
+
+            </div>
+
+        </div>
+
+        `;
+
+      }
+
+      else {
+
+        html = `
+
+        <div class="flex">
+
+            <div class="max-w-[80%] rounded-2xl rounded-bl-md bg-white px-4 py-3 text-sm text-gray-700 shadow">
+
+                ${text}
+
+            </div>
+
+        </div>
+
+        `;
+
+      }
+
+      $("#chat-messages").append(html);
+
+      scrollToBottom();
+
+    }
+
+
+
     async function sendMessage() {
+
       const input = document.getElementById("chat-input");
+
       const message = input.value.trim();
 
       if (!message) return;
@@ -444,45 +570,68 @@
       appendMessage(message, "customer");
 
       input.value = "";
+
       input.disabled = true;
 
       showTyping();
 
-      // sent message to django view
       try {
-        // where to sent
+
         const response = await fetch("{% url 'chat' order.id %}", {
-          // How to sent
+
           method: "POST",
+
           headers: {
+
             "Content-Type": "application/json",
-            "X-CSRFToken": "{{csrf_token}}"
+
+            "X-CSRFToken": "{{ csrf_token }}"
+
           },
-          // What to sent
-          body: JSON.stringify({ message: message })
+
+          body: JSON.stringify({
+
+            message: message
+
+          })
+
         });
+
         const data = await response.json();
 
         appendMessage(data.reply, "agent");
 
       }
-      catch (error) {
 
-        appendMessage("Sorry, something went wrong", "agent")
+      catch {
+
+        appendMessage("Sorry, something went wrong.", "agent");
 
       }
+
       finally {
+
         hideTyping();
 
         input.disabled = false;
+
         input.focus();
 
       }
+
     }
 
+
+
     document.getElementById("chat-input").addEventListener("keydown", function (e) {
-      if (e.key === "Enter") sendMessage();
-    })
+
+      if (e.key === "Enter") {
+
+        sendMessage();
+
+      }
+
+    });
   </script>
 </body>
 

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Conversation #5 — CoolBreeze Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+
+<body>
+
+    <div class="flex min-h-screen bg-slate-100">
+
+        <!-- ================= Sidebar ================= -->
+        <aside class="flex w-60 flex-col bg-[#1a1a2e] p-5 text-white">
+
+            <h1 class="mb-4 text-base font-bold">
+                ❄️ CoolBreeze AC
+            </h1>
+
+            <hr class="border-white/20">
+
+            <nav class="mt-4 flex-1">
+
+                <a href="#" class="block rounded-lg px-3 py-2 text-sm text-white transition hover:bg-white/10">
+
+                    💬 Conversations
+
+                </a>
+
+            </nav>
+
+            <hr class="border-white/20">
+
+            <p class="mt-4 text-[11px] text-white/50">
+                Logged in as admin
+            </p>
+
+        </aside>
+
+        {% block content %}
+        {% endblock %}
+
+    </div>
+
+</body>
+
+</html>

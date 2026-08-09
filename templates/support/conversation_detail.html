@@ -1,0 +1,447 @@
+{% extends "support/dashboard.html" %}
+
+{% block content %}
+
+<main class="flex-1 p-6">
+
+  <div
+    class="mb-8 rounded-2xl border border-sky-100 bg-gradient-to-r from-slate-900 via-sky-900 to-cyan-800 p-6 shadow-lg">
+    <div class="flex items-center justify-between">
+
+      <div>
+        <a href="{% url 'dashboard' %}"
+          class="mb-3 inline-flex items-center gap-2 text-sm text-cyan-100 transition hover:text-white">
+          ← Back to Dashboard
+        </a>
+
+        <h1 class="text-3xl font-bold text-white">
+          Conversation #{{ conversation.id }}
+        </h1>
+
+        <p class="mt-2 text-sm text-cyan-100">
+          Customer
+          <span class="font-semibold text-white">
+            {{ conversation.user.first_name }}
+            {{ conversation.user.last_name }}
+          </span>
+          •
+          Order
+          <span class="font-semibold text-white">
+            #{{ conversation.order.id }}
+          </span>
+        </p>
+
+        <p class="mt-1 text-sm text-cyan-50">
+          ❄️
+          {{ conversation.order.product_name|default:conversation.order.product.name }}
+        </p>
+      </div>
+
+      <div>
+        <span class="rounded-full bg-white/20 px-4 py-2 text-sm font-medium text-white">
+          {{ conversation.order.get_status_display }}
+        </span>
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="grid h-[calc(100vh-160px)] grid-cols-1 gap-4 lg:grid-cols-2">
+
+    <section class="flex h-full flex-col overflow-hidden rounded-2xl border border-sky-100 bg-white shadow-lg">
+
+      <div
+        class="flex items-center justify-between border-b border-sky-100 bg-gradient-to-r from-sky-600 to-cyan-500 px-6 py-4">
+
+        <div class="flex items-center gap-3">
+
+          <div class="flex h-10 w-10 items-center justify-center rounded-full bg-white/20 text-lg">
+            💬
+          </div>
+
+          <div>
+            <h3 class="text-sm font-semibold text-white">
+              Chat Transcript
+            </h3>
+
+            <p class="text-xs text-sky-100">
+              Customer & AI conversation
+            </p>
+          </div>
+
+        </div>
+
+        <span class="rounded-full bg-white/20 px-3 py-1 text-xs text-white">
+          {{ messages.count }} Messages
+        </span>
+
+      </div>
+
+
+      <div id="chat-transcript" class="flex-1 space-y-5 overflow-y-auto bg-sky-50/30 p-6">
+
+        {% for msg in messages %}
+
+        {% if msg.role == "user" %}
+
+        <div class="flex justify-start">
+
+          <div class="max-w-[80%]">
+
+            <p class="mb-1 text-xs font-medium text-gray-500">
+              👤 {{ conversation.user.first_name }}
+            </p>
+
+            <div
+              class="rounded-2xl rounded-tl-md border border-gray-200 bg-white px-4 py-3 text-sm leading-6 text-gray-700 shadow-sm">
+              {{ msg.content }}
+            </div>
+
+          </div>
+
+        </div>
+
+        {% else %}
+
+        <div class="flex justify-end">
+
+          <div class="max-w-[80%] text-right">
+
+            <p class="mb-1 text-xs font-medium text-sky-600">
+              ❄️ Maya (AI Assistant)
+            </p>
+
+            <div
+              class="inline-block rounded-2xl rounded-tr-md bg-gradient-to-r from-sky-500 to-cyan-500 px-4 py-3 text-left text-sm leading-6 text-white shadow-md">
+              {{ msg.content }}
+            </div>
+
+          </div>
+
+        </div>
+
+        {% endif %}
+
+        {% empty %}
+
+        <div class="flex h-full items-center justify-center">
+
+          <div class="text-center">
+
+            <div class="mb-3 text-5xl">
+              💬
+            </div>
+
+            <h3 class="text-lg font-semibold text-gray-700">
+              No messages yet
+            </h3>
+
+            <p class="mt-2 text-sm text-gray-500">
+              This conversation hasn't started.
+            </p>
+
+          </div>
+
+        </div>
+
+        {% endfor %}
+
+      </div>
+
+    </section>
+
+
+    <section class="flex h-full flex-col overflow-hidden rounded-2xl border border-sky-100 bg-white shadow-lg">
+
+      <div
+        class="flex items-center justify-between border-b border-sky-100 bg-gradient-to-r from-cyan-600 to-sky-700 px-6 py-4">
+
+        <div class="flex items-center gap-3">
+
+          <div class="h-3 w-3 animate-pulse rounded-full bg-emerald-400"></div>
+
+          <div>
+
+            <h2 class="text-sm font-semibold text-white">
+              Agent Activity
+            </h2>
+
+            <p class="text-xs text-cyan-100">
+              AI Workflow & Tool Execution
+            </p>
+
+          </div>
+
+        </div>
+
+        <span class="rounded-full bg-white/20 px-3 py-1 text-xs font-medium text-white">
+          {{ agentlogs.count }} Events
+        </span>
+
+      </div>
+
+
+      <div id="agent-activity" class="flex-1 overflow-y-auto bg-sky-50/30 px-6 py-6">
+
+        {% if agentlogs %}
+
+        <div id="agent-activity-list" class="relative space-y-8 border-l-2 border-sky-200 pl-8">
+
+          {% for log in agentlogs %}
+
+          <div class="relative">
+
+            {% if log.event_type == "tool_call" %}
+
+            <div
+              class="absolute -left-[38px] flex h-6 w-6 items-center justify-center rounded-full bg-blue-600 text-sm shadow">
+              🔧
+            </div>
+
+            {% elif log.event_type == "tool_result" %}
+
+            <div
+              class="absolute -left-[38px] flex h-6 w-6 items-center justify-center rounded-full bg-slate-500 text-sm shadow">
+              📄
+            </div>
+
+            {% elif log.event_type == "manager" %}
+
+            <div
+              class="absolute -left-[38px] flex h-6 w-6 items-center justify-center rounded-full bg-amber-500 text-sm shadow">
+              👨‍💼
+            </div>
+
+            {% elif log.event_type == "risk" %}
+
+            <div
+              class="absolute -left-[38px] flex h-6 w-6 items-center justify-center rounded-full bg-red-500 text-sm shadow">
+              🚨
+            </div>
+
+            {% else %}
+
+            <div
+              class="absolute -left-[38px] flex h-6 w-6 items-center justify-center rounded-full bg-emerald-600 text-sm shadow">
+              ✅
+            </div>
+
+            {% endif %}
+
+
+            <div class="rounded-xl border border-sky-100 bg-white p-4 shadow-sm transition hover:shadow-md">
+
+              <div class="mb-3 flex items-center justify-between">
+
+                {% if log.event_type == "tool_call" %}
+
+                <span
+                  class="rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-blue-700">
+                  Tool Call
+                </span>
+
+                {% elif log.event_type == "tool_result" %}
+
+                <span
+                  class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-slate-700">
+                  Tool Result
+                </span>
+
+                {% elif log.event_type == "manager" %}
+
+                <span
+                  class="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-amber-700">
+                  Manager
+                </span>
+
+                {% elif log.event_type == "risk" %}
+
+                <span
+                  class="rounded-full bg-red-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-red-700">
+                  Risk Agent
+                </span>
+
+                {% else %}
+
+                <span
+                  class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-emerald-700">
+                  Final Reply
+                </span>
+
+                {% endif %}
+
+                <span class="text-xs text-gray-400">
+                  {{ log.created_at|date:"d M Y • h:i A" }}
+                </span>
+
+              </div>
+
+              <p class="text-sm leading-6 text-gray-700">
+                {{ log.message }}
+              </p>
+
+            </div>
+
+          </div>
+
+          {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div id="agent-activity-list" class="relative space-y-8 border-l-2 border-sky-200 pl-8">
+        </div>
+
+        <div id="no-activity" class="flex h-full flex-col items-center justify-center text-center">
+
+          <div class="mb-4 text-6xl">
+            ❄️
+          </div>
+
+          <h3 class="text-lg font-semibold text-slate-700">
+            No Activity Yet
+          </h3>
+
+          <p class="mt-2 max-w-sm text-sm text-gray-500">
+            Tool calls, manager decisions and AI workflow events will appear here once the conversation starts.
+          </p>
+
+        </div>
+
+        {% endif %}
+
+        <div id="agent-spinner" class="hidden items-center gap-2 py-3 text-sm text-sky-600">
+          <div class="h-4 w-4 animate-spin rounded-full border-2 border-sky-200 border-t-sky-600"></div>
+          <span>Agent is working...</span>
+        </div>
+
+      </div>
+
+    </section>
+
+    function appendMessage(role, name, message) {
+    const chatTranscript = document.getElementById("chat-transcript");
+
+    if (role == "user") {
+    chatTranscript.insertAdjacentHTML("beforeend", `
+    <div>
+      <div style="font-size:11px;color:#adb5bd;margin-bottom:3px;">${name}</div>
+      <div class="bg-light rounded p-2 px-3" style="font-size:13px;max-width:85%;">
+        ${message}
+      </div>
+    </div>
+    `);
+    } else {
+    chatTranscript.insertAdjacentHTML("beforeend", `
+    <div class="text-end">
+      <div style="font-size:11px;color:#adb5bd;margin-bottom:3px;">${name} (AI Agent)</div>
+      <div class="rounded p-2 px-3 d-inline-block text-start"
+        style="font-size:13px;max-width:85%;background:#ede9fe;color:#3C3489;">
+        ${message}
+      </div>
+    </div>
+    `);
+    }
+
+    chatTranscript.scrollTop = chatTranscript.scrollHeight;
+    }
+
+    function showSpinner() {
+    document.getElementById("agent-activity").insertAdjacentHTML("beforeend",
+    `<div class="spinner-border spinner-border-sm" id="agent-spinner" role="status"></div>`
+    );
+    agentActivity.scrollTop = agentActivity.scrollHeight;
+    }
+
+    function hideSpinner() {
+    document.getElementById("agent-spinner")?.remove();
+    }
+
+    function appendLog(type, message) {
+    const agentActivity = document.getElementById("agent-activity");
+    const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true });
+
+    const badgeColors = {
+    "tool_call": "bg-primary",
+    "tool_result": "bg-secondary",
+    "manager": "bg-warning text-dark",
+    "risk": "bg-danger",
+    "final": "bg-success"
+    }
+
+    const badgeColor = badgeColors[type] || bg - secondary; // badgeColors["manager"]
+
+    agentActivity.insertAdjacentHTML("beforeend", `
+    <div class="relative">
+      <div class="absolute -left-[38px] flex h-6 w-6 items-center justify-center rounded-full bg-emerald-600 shadow">✅
+      </div>
+      <div class="rounded-xl border border-sky-100 bg-white p-4 shadow-sm transition hover:shadow-md">
+        <div class="mb-3 flex items-center justify-between">
+          <span
+            class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-emerald-700">
+            ${type}
+          </span>
+          <span class="text-xs text-gray-400">
+            ${time}
+          </span>
+        </div>
+        <p class="text-sm leading-6 text-gray-700">
+          ${message}
+        </p>
+      </div>
+    </div>
+    `)
+    agentActivity.scrollTop = agentActivity.scrollHeight;
+    }
+
+    const conversationId = {{ conversation.id }};
+    const source = new EventSource(`/support/dashboard/stream/${conversationId}/`); // establishing SSE connection
+
+    source.onmessage = (e) => {
+    const event = JSON.parse(e.data);
+
+    if (event.type == "done") {
+    hideSpinner();
+    return;
+    }
+
+    hideSpinner();
+
+    if (event.type == "user_message") {
+    appendMessage("user", event.name, event.message);
+    // append the message to chat transcript
+    } else if (event.type == "final") {
+    appendLog(event.type, event.message);
+    appendMessage("assistant", "Maya", event.message);
+    // append the message to transcript
+    } else {
+    appendLog(event.type, event.message);
+    }
+
+
+    if (event.type !== "final") {
+    showSpinner();
+    };
+
+    source.onerror = () => {
+    console.log("SSE connection closed.");
+    source.close();
+    }
+    }
+
+
+    document.addEventListener("DOMContentLoaded", function () {
+    const chatTranscript = document.getElementById("chat-transcript");
+    const agentActivity = document.getElementById("agent-activity");
+
+    if (chatTranscript) {
+    chatTranscript.scrollTop = chatTranscript.scrollHeight;
+    }
+    if (agentActivity) {
+    agentActivity.scrollTop = agentActivity.scrollHeight;
+    }
+    })
+    </script>
+    {% endblock %}
